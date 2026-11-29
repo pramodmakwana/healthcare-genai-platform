@@ -1,10 +1,58 @@
 # Healthcare GenAI Platform
 
-Retrieval-Augmented Generation (RAG) over **FHIR patient records** and **clinical guidelines / operational policies**, plus two **human-in-the-loop LangGraph agents** (prior-authorization triage and discharge-summary drafting). It includes clinical guardrails, provider-agnostic LLMs, pluggable vector stores, Airflow and Dagster pipelines, an evaluation harness that measures every change, and **AWS infrastructure as code** (ECS Fargate, RDS pgvector, Bedrock-ready) with OIDC-based continuous deployment and CloudWatch monitoring.
+Retrieval-Augmented Generation (RAG) over **FHIR patient records** and **clinical guidelines / operational policies**, plus two **human-in-the-loop LangGraph agents** (prior-authorization triage and discharge-summary drafting). It includes clinical guardrails, provider-agnostic LLMs, pluggable vector stores, Airflow and Dagster pipelines, an evaluation harness that measures every change, and **AWS infrastructure as code** (ECS Fargate, RDS pgvector, Amazon Bedrock) with OIDC-based continuous deployment and CloudWatch monitoring. It has been **deployed and tested end to end on AWS**, with a web UI for demos.
 
 Built as the AI layer on top of [`healthcare-fhir-data-pipeline`](https://github.com/pramodmakwana/healthcare-fhir-data-pipeline) (Synthea → HAPI FHIR → Postgres → Airflow).
 
 > All patient data in this repo is synthetic. The guideline documents are illustrative summaries written for this project and are **not clinical guidance**.
+
+## Live deployment on AWS
+
+The full Terraform stack was deployed to a personal AWS account (Free plan, region **eu-north-1, Stockholm**) in November 2026.
+
+| | |
+|---|---|
+| Demo UI | `http://hcai-dev-857960052.eu-north-1.elb.amazonaws.com/` *(temporary sandbox; taken down after demos)* |
+| API docs | `/docs` on the same address |
+| Compute | ECS Fargate (0.5 vCPU, 1 GB) behind an Application Load Balancer |
+| Data | RDS PostgreSQL 16 + pgvector, 231 chunks indexed at start-up |
+| LLM | **Amazon Nova 2 Lite on Bedrock** (`global.amazon.nova-2-lite-v1:0`), called through the ECS task's IAM role: no API key |
+| Secrets | Secrets Manager, encrypted with a customer-managed KMS key |
+| Monitoring | CloudWatch logs, metrics, dashboard and alarms |
+
+A real response from the deployed API:
+
+```json
+{
+  "answer": "Metformin should be stopped when eGFR falls below 30 mL/min/1.73m²[1]. Review renal function before starting metformin and at least annually[2].",
+  "citations": [{"number": 1, "title": "Chronic Kidney Disease in Diabetes ...", "section": "Medication review by kidney function"},
+                {"number": 2, "title": "Type 2 Diabetes Management ...", "section": "First-line pharmacological therapy"}],
+  "guardrail": "ok", "groundedness": 1.0,
+  "model": "global.amazon.nova-2-lite-v1:0",
+  "input_tokens": 622, "output_tokens": 41, "latency_ms": 673
+}
+```
+
+### Demo UI
+
+A single-page UI (`src/hcai/api/static/index.html`, plain HTML + JavaScript, served by FastAPI at `/`) calls the same API endpoints:
+
+- **Clinical Q&A**: example questions, guardrail and groundedness badges, expandable numbered citations, model / tokens / latency per answer. Guardrail examples show prompt injection blocked, personal dosing advice refused and emergencies detected.
+- **Prior-auth agent**: FHIR documentation checklist, deadlines, drafted prescriber note, then a **pharmacist review** step (approve / edit / reject) and the audit trail.
+- **Discharge-summary agent**: draft, automatic fixes that can be proven from FHIR, consultant questions, and **sign-off**, which is blocked until every question is answered.
+
+### What the first deployment taught
+
+| Issue | Cause | Fix |
+|---|---|---|
+| Claude unavailable on Bedrock | Not enabled for a new Free-plan account | Switched to Amazon Nova by configuration only (`llm_provider = "bedrock"`, Nova model IDs); the task role now also allows `amazon.nova*` models and inference profiles |
+| Region | New AWS accounts can be tied to one region per project | Set `region = "eu-north-1"`; nothing else changed |
+| `FreeTierRestrictionError` creating RDS | The Free plan allows 1 day of backups (and limits Performance Insights, enhanced monitoring and storage autoscaling) | Sandbox-only overrides in the deployed copy. **This repo keeps the production values** (7-day backups, Performance Insights) |
+| Container stuck, `/health` returned 503: `AccessDeniedException: Access to KMS is not allowed` | Secrets are encrypted with a customer-managed KMS key. The ECS **execution role** could read the secret but not decrypt it | Added `kms:Decrypt` on that key only, with the condition `kms:ViaService = secretsmanager.<region>.amazonaws.com` (least privilege). Now part of `iam.tf` |
+
+**Running cost:** about USD 2–3 per day on AWS credits. Tear down with `terraform destroy`.
+
+---
 
 ---
 
@@ -32,14 +80,14 @@ Guidelines─►│ section-aware chunking → embeddings → vector store + BM2
 
 | Area | Implementation |
 |---|---|
-| LLM providers | Claude (Anthropic API, prompt caching), OpenAI, Azure OpenAI, AWS Bedrock (Converse API), Google Gemini, offline mock. One interface: `hcai.llm` |
+| LLM providers | Claude (Anthropic API, prompt caching), OpenAI, Azure OpenAI, AWS Bedrock (Converse API, deployed with Amazon Nova), Google Gemini, offline mock. One interface: `hcai.llm` |
 | Embeddings | hashing (offline/CI), fastembed `bge-small` (local), Voyage AI, OpenAI |
 | Vector stores | in-memory (numpy), FAISS, ChromaDB, **pgvector** (HNSW), Pinecone |
 | Retrieval | dense, BM25, hybrid (Reciprocal Rank Fusion), patient-scoped retrieval, relevance-gated abstention |
 | Guardrails | prompt-injection / bulk-export blocking, emergency detection, personal dosing/diagnosis refusal, citation validation, groundedness scoring, PHI redaction in logs |
 | Healthcare data | FHIR R4 (Patient, Condition, Observation, MedicationRequest, Encounter) with SNOMED CT, ICD-10-CM, LOINC, RxNorm codes kept in the text |
 | Agents (LangGraph) | **Prior-auth triage**: patient lookup → drug classification (brand-name normalisation) → documentation checklist → SLA routing → policy citation via RAG → drafted prescriber note → **pharmacist review** (interrupt/resume). **Discharge summary**: drafter → independent reviewer (SOP checklist, medication reconciliation) → auto-revise loop → **consultant sign-off** (interrupt/resume). Full audit trail per run |
-| API | FastAPI: `/ask`, `/search`, `/ingest` (admin token), `/health`, `/metrics`, `/agents/prior-auth`, `/agents/discharge-summary` (+ review/sign-off endpoints) |
+| API | FastAPI: demo UI at `/`, `/ask`, `/search`, `/ingest` (admin token), `/health`, `/metrics`, `/agents/prior-auth`, `/agents/discharge-summary` (+ review/sign-off endpoints) |
 | Evaluation | RAG: golden set (95 questions) + safety set (25 prompts). Agents: 38 prior-auth requests, 12 admissions with planted documentation gaps. **Claude grader** (claim-level faithfulness) as an option. Markdown + JSON reports |
 | Orchestration | Airflow DAG (fits the existing FHIR pipeline) and a Dagster asset graph (`source_documents → rag_index → rag_quality / agent_quality`) with an asset-check quality gate |
 | Ops | Docker (multi-stage, non-root, read-only root filesystem on ECS), docker-compose (pgvector + API, memory-capped for 8GB/WSL2), GitHub Actions (lint, tests incl. Postgres service, RAG + agent quality gates, image smoke test) |
@@ -158,7 +206,9 @@ Dagster UI: `make dagster` → http://localhost:3000 (assets, lineage, check res
 
 ### Deploy to AWS
 
-See **[docs/RUNBOOK.md](docs/RUNBOOK.md)**: setup, first apply, connecting GitHub Actions, monitoring, incident checklist and teardown. Roughly **USD 65–85/month** while running; `terraform destroy` removes it all.
+See **[docs/RUNBOOK.md](docs/RUNBOOK.md)**: setup, first apply, connecting GitHub Actions, monitoring, incident checklist and teardown. Roughly **USD 65–85/month** while running (about USD 2–3/day); `terraform destroy` removes it all.
+
+The live deployment above was run from **AWS CloudShell** (already authenticated, Docker available): install Terraform → create the ECR repository → build and push the image → `terraform apply` → store the admin token in Secrets Manager → force a new ECS deployment and wait for `/health`. To use Bedrock without an Anthropic key, set `llm_provider = "bedrock"` and the model IDs in your `.tfvars`, and check which models your account can use in the Bedrock playground first.
 
 ```bash
 make infra-check   # fmt + validate + mocked security tests + Checkov (no AWS account needed)
@@ -209,7 +259,7 @@ src/hcai/
   rag/            prompt, routing, the RAG chain, factory
   agents/         prior_auth.py, discharge.py (LangGraph), tools.py (FHIR patient repository, SLA dates), checkpoint.py
   observability.py  JSON logging, request IDs, CloudWatch EMF metrics
-  api/            FastAPI app
+  api/            FastAPI app (+ static/index.html demo UI)
   eval/           RAG + agent evaluation, Claude grader, threshold calibration
 dags/             Airflow DAG with quality gate
 orchestration/    Dagster asset definitions with asset check
