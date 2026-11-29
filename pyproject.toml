@@ -43,6 +43,9 @@ hcai-agent-eval = "hcai.eval.run_agent_eval:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+hcai = ["api/static/*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

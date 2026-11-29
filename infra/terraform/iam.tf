@@ -39,6 +39,12 @@ resource "aws_iam_role_policy" "execution_secrets" {
         aws_secretsmanager_secret.anthropic_api_key.arn,
         aws_secretsmanager_secret.admin_token.arn,
       ]
+      }, {
+      Sid      = "DecryptAppSecrets"
+      Effect   = "Allow"
+      Action   = ["kms:Decrypt"]
+      Resource = [aws_kms_key.main.arn]
+      Condition = { StringEquals = { "kms:ViaService" = "secretsmanager.${var.region}.amazonaws.com" } }
     }]
   })
 }
@@ -60,6 +66,9 @@ resource "aws_iam_role_policy" "task_bedrock" {
       Action = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse"]
       Resource = [
         "arn:aws:bedrock:*::foundation-model/anthropic.*",
+        "arn:aws:bedrock:*::foundation-model/amazon.nova*",
+        "arn:aws:bedrock:::foundation-model/amazon.nova*",
+        "arn:aws:bedrock:${var.region}:${local.account_id}:inference-profile/*amazon.nova*",
         "arn:aws:bedrock:${var.region}:${local.account_id}:inference-profile/*anthropic.*",
       ]
     }]

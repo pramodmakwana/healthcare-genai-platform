@@ -22,7 +22,10 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from hcai.agents.checkpoint import get_checkpointer
@@ -135,6 +138,15 @@ def require_admin(x_admin_token: str | None = Header(default=None)) -> None:
     expected = os.environ.get("ADMIN_TOKEN")
     if not expected or x_admin_token != expected:
         raise HTTPException(status_code=403, detail="Admin token required")
+
+
+_UI_PAGE = Path(__file__).parent / "static" / "index.html"
+
+
+@app.get("/", include_in_schema=False)
+def ui() -> FileResponse:
+    """Demo web UI: clinical Q&A, prior-auth agent and discharge-summary agent."""
+    return FileResponse(_UI_PAGE)
 
 
 @app.get("/health")
