@@ -54,7 +54,7 @@ def hcai_rag_index_refresh():
 
     @task
     def evaluate(stats: dict) -> dict:
-        # Runs against the golden set; on a real FHIR load you'd maintain a golden set for it.
+        # Use a golden set matched to the FHIR corpus.
         subprocess.run([sys.executable, "-m", "hcai.eval.run_eval", "--experiments", "improved"], check=True)
         from hcai.config import PROJECT_ROOT
 

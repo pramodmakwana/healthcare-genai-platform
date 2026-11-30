@@ -1,5 +1,4 @@
-# Alarms -> SNS (email), a dashboard built on the app's EMF metrics plus AWS service metrics,
-# and a saved Logs Insights query to trace one request end-to-end by request_id.
+# SNS alarms, EMF/AWS metrics dashboard and request-ID tracing.
 
 locals {
   service_dim = "${local.name}-api"

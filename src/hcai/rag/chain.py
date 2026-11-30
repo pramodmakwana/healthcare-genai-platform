@@ -65,8 +65,7 @@ class RAGAnswer:
 def build_prompt(question: str, hits: list[RetrievedChunk], max_words_per_chunk: int = 160) -> str:
     blocks = []
     for i, h in enumerate(hits, 1):
-        # Drop the chunk's own "title > section" header line (already in the source label) and
-        # trim to a word budget while keeping line breaks.
+        # Remove duplicate headers and trim to the word budget, preserving line breaks.
         lines = h.chunk.text.splitlines()
         if lines and " > " in lines[0]:
             lines = lines[1:]

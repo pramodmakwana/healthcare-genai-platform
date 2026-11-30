@@ -50,7 +50,7 @@ def test_pgvector_store_round_trip():
     assert hits[0][0].chunk_id == "c3" and hits[0][1] == pytest.approx(1.0)
     assert store.count() == 5
 
-    # Switching embedder dimension: detected, then rebuilt on re-ingestion (reset)
+    # Verify dimension changes rebuild the index on re-ingestion.
     wider = PgVectorStore(PG, dim=16, table="rag_chunks_test")
     assert wider.dim_mismatch and wider.count() == 0
     with pytest.raises(ValueError):

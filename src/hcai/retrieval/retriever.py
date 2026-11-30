@@ -55,7 +55,7 @@ class Retriever:
     def _build_sparse(self) -> None:
         self._chunks = self.store.all_chunks()
         self._bm25 = BM25Okapi([tokenize(c.text) for c in self._chunks]) if self._chunks else None
-        # Entity index for patient-scoped retrieval: MRN / full name -> patient doc_id.
+        # Map MRNs and full names to patient document IDs.
         self._patients: dict[str, str] = {}
         for c in self._chunks:
             if c.source_type != "patient_record":

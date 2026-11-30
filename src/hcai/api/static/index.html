@@ -86,7 +86,7 @@
 </nav>
 
 <main>
-  <!-- ============ ASK ============ -->
+  <!-- Ask -->
   <section class="panel active" id="tab-ask">
     <p class="intro">Ask about a patient's FHIR record or the clinical guidelines and policies. Each answer is grounded in retrieved sources with numbered citations, and goes through input and output guardrails.</p>
     <div class="chips" id="chips"></div>
@@ -97,7 +97,7 @@
     <div class="thread" id="thread"></div>
   </section>
 
-  <!-- ============ PRIOR AUTH ============ -->
+  <!-- Prior authorization -->
   <section class="panel" id="tab-pa">
     <p class="intro">A LangGraph agent triages a prior-authorization request: it normalises the drug name, checks the FHIR record against the policy's documentation checklist, computes the deadlines and drafts a note for the prescriber. It then <b>pauses for a pharmacist</b>, and nothing is final until a person decides.</p>
     <div class="card">
@@ -115,7 +115,7 @@
     <div id="paOut"></div>
   </section>
 
-  <!-- ============ DISCHARGE ============ -->
+  <!-- Discharge -->
   <section class="panel" id="tab-ds">
     <p class="intro">A drafter writes the discharge summary from the admission and FHIR record. An independent reviewer checks it against the SOP, <b>auto-fixes only what it can prove</b> (e.g. ICD-10 codes from FHIR Conditions), and turns everything else into questions for the <b>consultant</b>, who must answer them before sign-off.</p>
     <div class="card">
@@ -156,7 +156,7 @@ api("/health").then(h => {
     `<span class="pill"><b>${esc(h.chunks)}</b> chunks indexed</span>`;
 }).catch(() => { $("#status").innerHTML = `<span class="pill"><span class="dot"></span>API unreachable</span>`; });
 
-/* ---------- ASK ---------- */
+/* Ask */
 const EXAMPLES = [
   ["At what eGFR should metformin be stopped?"],
   ["What was Aoife Brennan's most recent HbA1c result?"],
@@ -208,7 +208,7 @@ async function ask(){
   }finally{ btn.disabled = false; }
 }
 
-/* ---------- PRIOR AUTH ---------- */
+/* Prior authorization */
 $("#paBtn").onclick = async () => {
   const btn = $("#paBtn"); btn.disabled = true;
   const out = $("#paOut"); out.innerHTML = `<div class="card" style="color:var(--muted)">Agent running: intake → patient lookup → drug classification → checklist → SLA → policy RAG → draft note…</div>`;
@@ -255,7 +255,7 @@ $("#paBtn").onclick = async () => {
   finally{ btn.disabled = false; }
 };
 
-/* ---------- DISCHARGE ---------- */
+/* Discharge */
 $("#dsAdm").innerHTML = Array.from({length:12}, (_, i) => `ADM${2600+i}`).map(a => `<option>${a}</option>`).join("");
 $("#dsAdm").value = "ADM2601";
 $("#dsBtn").onclick = async () => {

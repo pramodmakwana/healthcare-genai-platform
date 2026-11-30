@@ -39,7 +39,7 @@ from hcai.agents.tools import (
 from hcai.llm.base import LLMProvider
 from hcai.rag.chain import RAGChain
 
-# Drug -> class. In production this comes from the formulary service.
+# Use a formulary service for drug classes in production.
 DRUG_CLASSES = {
     "semaglutide": "glp1", "liraglutide": "glp1", "dulaglutide": "glp1", "tirzepatide": "glp1",
     "empagliflozin": "sglt2", "dapagliflozin": "sglt2",
@@ -47,7 +47,7 @@ DRUG_CLASSES = {
     "metformin": "standard", "lisinopril": "standard", "atorvastatin": "standard", "salbutamol": "standard",
     "amlodipine": "standard",
 }
-# Brand -> generic. In production: a drug-terminology service (e.g. RxNorm / dm+d lookups).
+# Use RxNorm or dm+d for drug terminology in production.
 BRANDS = {"ozempic": "semaglutide", "wegovy": "semaglutide", "rybelsus": "semaglutide", "victoza": "liraglutide",
           "saxenda": "liraglutide", "trulicity": "dulaglutide", "mounjaro": "tirzepatide", "zepbound": "tirzepatide",
           "jardiance": "empagliflozin", "forxiga": "dapagliflozin", "farxiga": "dapagliflozin", "humira": "adalimumab",

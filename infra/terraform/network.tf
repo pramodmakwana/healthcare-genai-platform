@@ -97,7 +97,7 @@ resource "aws_flow_log" "main" {
   iam_role_arn    = aws_iam_role.flow_logs.arn
 }
 
-# ---------- Security groups ----------
+# Security groups
 
 resource "aws_security_group" "alb" {
   name        = "${local.name}-alb"

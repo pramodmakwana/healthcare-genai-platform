@@ -113,7 +113,7 @@ def run_experiment(name: str, overrides: dict, rows: list[dict], base: Settings,
                 rr.append(1.0 / first if first else 0.0)
                 recalls.append(len(expected & set(ranked_docs)) / len(expected))
                 facts = row.get("expected_answer_contains", [])
-                # Chunk-level check: did retrieval surface text that actually contains the answer?
+                # Check whether retrieved chunks contain the answer.
                 context = " ".join(h.chunk.text for h in res.retrieved if h.chunk.doc_id in expected).lower()
                 evidence.append(1.0 if all(f.lower() in context for f in facts) else 0.0)
                 acc.append(1.0 if all(f.lower() in answer_l for f in facts) else 0.0)

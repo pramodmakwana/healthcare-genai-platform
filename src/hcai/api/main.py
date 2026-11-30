@@ -57,8 +57,7 @@ def _build() -> None:
         store = get_vector_store(settings, embedder.dim)
     retriever = Retriever(embedder, store, settings.retrieval_mode, patient_scoping=settings.patient_scoping)
     chain = RAGChain(get_llm(settings), retriever, settings)
-    # Paused agent runs are checkpointed: in memory locally, in Postgres in production
-    # (AGENT_CHECKPOINTER=postgres) so reviews survive restarts and work across replicas.
+    # AGENT_CHECKPOINTER=postgres persists reviews across restarts and replicas.
     if "checkpointer" not in STATE:
         STATE["checkpointer"] = get_checkpointer()
     cp = STATE["checkpointer"]
@@ -202,7 +201,7 @@ def metrics() -> dict:
         return {**_METRICS, "avg_latency_ms": round(_METRICS["latency_ms_sum"] / n, 1)}
 
 
-# ---------------- Agents ----------------
+# Agent endpoints
 
 class PriorAuthIn(BaseModel):
     mrn: str

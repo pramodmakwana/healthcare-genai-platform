@@ -40,7 +40,6 @@ def test_memory_and_faiss_stores_agree(tmp_path: Path):
     fai.add(chunks, vecs)
     q = vecs[3]
     assert [c.chunk_id for c, _ in mem.search(q, 3)] == [c.chunk_id for c, _ in fai.search(q, 3)]
-    # persisted index reloads
     assert MemoryStore(str(tmp_path / "m")).count() == len(chunks)
 
 

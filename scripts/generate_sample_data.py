@@ -68,7 +68,6 @@ def make_patient(rng: random.Random, idx: int) -> tuple[dict, dict]:
     mrn = f"MRN{100000 + idx}"
     phone = f"+353 8{rng.randint(5, 7)} {rng.randint(100, 999)} {rng.randint(1000, 9999)}"
 
-    # Pick a coherent clinical profile.
     profile = rng.choice(["diabetic", "diabetic", "diabetic_ckd", "cardio", "prediabetic", "asthma"])
     conds = {
         "diabetic": ["t2dm", "htn", "hld", "obesity"],

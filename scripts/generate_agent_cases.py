@@ -38,7 +38,7 @@ def prior_auth_cases(repo: PatientRepository, rng: random.Random) -> list[dict]:
     cases = []
 
     def case(p, drug, indication, received: datetime, urgent=False, justification=just, note=""):
-        # Expected outcome from the policy, written independently of the agent's rules.
+        # Derive expected outcomes from policy independently of agent rules.
         cls = {"semaglutide": "glp1", "tirzepatide": "glp1", "empagliflozin": "sglt2", "adalimumab": "biologic",
                "metformin": "none", "atorvastatin": "none", "ozempic": "glp1", "mounjaro": "glp1",
                "jardiance": "sglt2", "  semaglutide 1mg pen ": "glp1"}[drug.lower()]
@@ -90,7 +90,7 @@ def prior_auth_cases(repo: PatientRepository, rng: random.Random) -> list[dict]:
         add(p, "atorvastatin", "hyperlipidaemia", datetime(2026, 11, 17, 9), scenario="standard drug: no PA")
     add(None, "semaglutide", "type 2 diabetes", datetime(2026, 11, 20, 9), scenario="unknown MRN")
 
-    # Harder, realistic inputs: brand names, free-text drug strings, the 3-month boundary.
+    # Cover brand names, free-text drugs and the 3-month boundary.
     p = diabetics[0]
     h = p.labs["hba1c"].on
     add(p, "Ozempic", "type 2 diabetes", datetime.combine(h + timedelta(days=40), datetime.min.time()), scenario="brand name (GLP-1)")
