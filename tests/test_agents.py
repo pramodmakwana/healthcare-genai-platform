@@ -26,7 +26,7 @@ def pa_graph(chain):
 
 
 @pytest.mark.parametrize("text,expected", [("Ozempic", "semaglutide"), ("  semaglutide 1mg pen ", "semaglutide"),
-                                           ("Jardiance 10mg", "empagliflozin"), ("unobtainium", "")])
+                                           ("Jardiance 10mg", "empagliflozin"), ("unobtainium", ""), ("januvia 100mg", "sitagliptin")])
 def test_drug_normalisation(text, expected):
     assert normalise_drug(text) == expected
 

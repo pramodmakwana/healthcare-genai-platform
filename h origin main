@@ -1,0 +1,12 @@
+[1mdiff --git a/src/hcai/api/main.py b/src/hcai/api/main.py[m
+[1mindex ccbc385..75641f8 100644[m
+[1m--- a/src/hcai/api/main.py[m
+[1m+++ b/src/hcai/api/main.py[m
+[36m@@ -21,7 +21,6 @@[m [mimport threading[m
+ import time[m
+ import uuid[m
+ from contextlib import asynccontextmanager[m
+[31m-[m
+ from pathlib import Path[m
+ [m
+ from fastapi import Depends, FastAPI, Header, HTTPException, Request[m

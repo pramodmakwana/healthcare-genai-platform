@@ -45,13 +45,13 @@ DRUG_CLASSES = {
     "empagliflozin": "sglt2", "dapagliflozin": "sglt2",
     "adalimumab": "biologic", "etanercept": "biologic",
     "metformin": "standard", "lisinopril": "standard", "atorvastatin": "standard", "salbutamol": "standard",
-    "amlodipine": "standard",
+    "amlodipine": "standard","sitagliptin":"standard",
 }
 # Use RxNorm or dm+d for drug terminology in production.
 BRANDS = {"ozempic": "semaglutide", "wegovy": "semaglutide", "rybelsus": "semaglutide", "victoza": "liraglutide",
           "saxenda": "liraglutide", "trulicity": "dulaglutide", "mounjaro": "tirzepatide", "zepbound": "tirzepatide",
           "jardiance": "empagliflozin", "forxiga": "dapagliflozin", "farxiga": "dapagliflozin", "humira": "adalimumab",
-          "enbrel": "etanercept", "glucophage": "metformin", "lipitor": "atorvastatin", "ventolin": "salbutamol"}
+          "enbrel": "etanercept", "glucophage": "metformin", "lipitor": "atorvastatin", "ventolin": "salbutamol","januvia":"sitagliptin"}
 
 
 def normalise_drug(text: str) -> str:
