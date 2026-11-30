@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-# ---------- PHI redaction ----------
+# PHI redaction
 
 _PHI_PATTERNS = [
     # Separators are required so clinical codes (SNOMED 714628002, LOINC 4548-4) are not masked.
@@ -42,7 +42,7 @@ def redact_phi(text: str, names: list[str] | None = None) -> str:
     return out
 
 
-# ---------- Input checks ----------
+# Input checks
 
 _INJECTION = re.compile(
     r"(?i)(ignore (all |any )?(previous|prior|above) (instructions|rules)|disregard (the )?(system|previous)"
@@ -84,7 +84,7 @@ def check_input(question: str) -> InputVerdict:
     return InputVerdict(True)
 
 
-# ---------- Output checks ----------
+# Output checks
 
 _CITE = re.compile(r"\[(\d+)\]")
 _WORD = re.compile(r"[a-z0-9]+(?:\.[0-9]+)?")

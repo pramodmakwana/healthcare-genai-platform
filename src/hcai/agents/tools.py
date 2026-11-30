@@ -77,7 +77,7 @@ def facts_from_bundle(bundle: dict) -> list[PatientFacts]:
 
 
 class PatientRepository:
-    """Lookup by MRN. Backed by FHIR bundles on disk (swap for a FHIR server client in production)."""
+    """Look up MRNs in local FHIR bundles; use a FHIR client in production."""
 
     def __init__(self, fhir_dir: Path | None = None):
         fhir_dir = fhir_dir or Path(get_settings().raw_data_dir) / "fhir"
@@ -98,7 +98,7 @@ def default_repository() -> PatientRepository:
     return PatientRepository()
 
 
-# ---------- date helpers (SLA calculations) ----------
+# SLA date helpers
 
 def add_business_days(start: date, days: int) -> date:
     d = start

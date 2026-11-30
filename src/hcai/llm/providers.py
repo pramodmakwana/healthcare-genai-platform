@@ -31,8 +31,7 @@ class AnthropicProvider(LLMProvider):
             model=model,
             max_tokens=self.max_tokens,
             temperature=self.temperature,
-            # The system prompt is identical on every call, so mark it cacheable.
-            # (Caching only applies once the cached prefix passes the model's minimum length.)
+            # Cache the stable system prompt when it meets the model's minimum length.
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             messages=[{"role": "user", "content": prompt}],
         )

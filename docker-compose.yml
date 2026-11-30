@@ -1,5 +1,4 @@
-# Lightweight stack sized for an 8GB laptop (WSL2): Postgres+pgvector and the API.
-# Memory limits keep it well under the WSL2 cap. Airflow is optional - see dags/README.
+# Postgres, pgvector and API stack sized for an 8GB WSL2 laptop.
 services:
   pgvector:
     image: pgvector/pgvector:pg16
@@ -15,7 +14,9 @@ services:
       test: ["CMD-SHELL", "pg_isready -U hcai -d hcai"]
       interval: 5s
       retries: 10
-    deploy:
+    deploy:ruff check src tests scripts dags orchestration
+pytest -q
+git diff --check
       resources:
         limits:
           memory: 512m

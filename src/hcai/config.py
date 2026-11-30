@@ -10,7 +10,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# HCAI_HOME lets an installed (non-editable) package, e.g. inside Docker, find config/ and data/.
+# HCAI_HOME locates config/ and data/ for installed packages.
 PROJECT_ROOT = Path(os.environ.get("HCAI_HOME", Path(__file__).resolve().parents[2]))
 
 
@@ -41,7 +41,7 @@ class Settings:
     llm_fast_model: str = field(default_factory=lambda: _env("LLM_FAST_MODEL", "claude-haiku-5-5"))
     llm_max_tokens: int = field(default_factory=lambda: int(_env("LLM_MAX_TOKENS", "700")))
     llm_temperature: float = field(default_factory=lambda: float(_env("LLM_TEMPERATURE", "0.0")))
-    # Route short, simple questions to the cheaper model (cost optimisation).
+    # Route simple questions to the cheaper model.
     llm_routing: bool = field(default_factory=lambda: _env("LLM_ROUTING", "true").lower() == "true")
 
     # Embeddings
