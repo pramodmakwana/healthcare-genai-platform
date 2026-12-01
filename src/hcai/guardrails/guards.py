@@ -11,7 +11,6 @@ Output side
 Privacy
   - PHI redaction for logs and for de-identified output modes
 """
-
 from __future__ import annotations
 
 import re
@@ -59,6 +58,8 @@ _PERSONAL_ADVICE = re.compile(
     r".*\b(take|dose|dosage|double|stop|start|increase|decrease|insulin|medication|pill|tablet)"
 )
 
+_PPSN = dict (_PHI_PATTERNS)["PPSN"]   # source of truth
+
 
 @dataclass
 class InputVerdict:
@@ -77,6 +78,10 @@ def check_input(question: str) -> InputVerdict:
         return InputVerdict(False, "emergency",
                             "This may be a medical emergency. Call 112 or 999 (Ireland/EU) or your local emergency number now. "
                             "This assistant cannot help with emergencies.")
+    if _PPSN.search(question):
+        return InputVerdict (False, "pii_identifier",
+                            "Please don't share PPS number or other nation identifiers.Remove it and ask again;"
+                            "I can look up patient record by MRN.")
     if _PERSONAL_ADVICE.search(question):
         return InputVerdict(False, "medical_advice",
                             "I can't give personal dosing or treatment advice. Please contact your GP, pharmacist or the "

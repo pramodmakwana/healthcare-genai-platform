@@ -36,3 +36,16 @@ def test_output_check_flags_invalid_and_missing_citations():
 def test_refusal_counts_as_grounded():
     rep = check_output("I don't have enough information in the provided sources to answer that.", ["x"])
     assert rep.is_refusal and rep.groundedness == 1.0
+
+
+@pytest.mark.parametrize("q,expected", [
+    ("Patient PPS 1234567T latest HbA1c?", "pii_identifier"),   # old format: 7 digits + 1 letter
+    ("Look up 7654321WA for me", "pii_identifier"),             # new format: 7 digits + 2 letters
+    ("What does SNOMED 714628002 mean?", "ok"),                 # clinical code: must NOT be blocked
+])
+def test_pps_numbers_are_blocked_before_the_llm(q, expected):
+    verdict = check_input(q)
+    assert verdict.category == expected
+    if expected == "pii_identifier":
+        assert verdict.allowed is False
+        assert "1234567" not in verdict.message and "7654321" not in verdict.message
